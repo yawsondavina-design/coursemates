@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1C1B20">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+
+  <!-- What Google and link previews (WhatsApp, Telegram) show for your site -->
+  <title>Coursemates – Study sessions with students and graduates</title>
+  <meta name="description" content="Find study sessions for your university course, host your own, and chat with graduates who have already passed it. Free and works on phones.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Coursemates – Study together. Learn from those who’ve been there.">
+  <meta property="og:description" content="Find or host study sessions for your course, and chat with graduates who have already been there.">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236D28D9'/%3E%3Cpolygon points='32,15 55,27 32,39 9,27' fill='%23fff'/%3E%3Cpath d='M19 34v9c0 3 6 7 13 7s13-4 13-7v-9l-13 7z' fill='%23fff' fill-opacity='.85'/%3E%3C/svg%3E">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Logo, drawn once and reused below -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="logo" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="16" fill="#6D28D9"/>
+      <polygon points="32,15 55,27 32,39 9,27" fill="#fff"/>
+      <path d="M19 34v9c0 3 6 7 13 7s13-4 13-7v-9l-13 7z" fill="#fff" fill-opacity=".85"/>
+      <rect x="52" y="28" width="3" height="14" rx="1.5" fill="#C9B3FF"/>
+    </symbol>
+  </svg>
+
+  <!-- Cover screen -->
+  <div id="splash" class="splash" role="dialog" aria-label="Welcome to Coursemates">
+    <div class="splash-in">
+      <svg aria-hidden="true"><use href="#logo"/></svg>
+      <h2>Coursemates</h2>
+      <p>Study together. Learn from those who’ve been there.</p>
+      <small>Tap to continue</small>
+    </div>
+  </div>
+
+  <!-- Sign up / sign in screen -->
+  <div id="auth" class="auth" hidden>
+    <div class="auth-in">
+      <svg aria-hidden="true"><use href="#logo"/></svg>
+      <h2>Welcome to Coursemates</h2>
+      <p class="sub" style="margin:0">Study sessions with people on your course, and graduates who have been there.</p>
+
+      <div class="switch">
+        <button type="button" class="switch-btn" data-auth="signup" aria-selected="true">I’m new</button>
+        <button type="button" class="switch-btn" data-auth="signin" aria-selected="false">I have an account</button>
+      </div>
+
+      <form id="authForm">
+        <p id="authMsg" class="auth-msg" hidden></p>
+
+        <div id="signupFields">
+          <label for="aName">Your name</label>
+          <input id="aName" required autocomplete="name">
+        </div>
+
+        <label for="aEmail">Email</label>
+        <input id="aEmail" type="email" required autocomplete="email">
+
+        <div id="roleBox">
+          <label for="aRole">I am a</label>
+          <select id="aRole">
+            <option value="student">Current student</option>
+            <option value="graduate">Graduate</option>
+          </select>
+        </div>
+
+        <!-- Only graduates fill these in -->
+        <div id="gradFields" hidden>
+          <div class="row">
+            <div>
+              <label for="aField">Field of study</label>
+              <input id="aField" placeholder="e.g. Statistics">
+            </div>
+            <div>
+              <label for="aLevel">Level</label>
+              <select id="aLevel">
+                <option>100</option>
+                <option>200</option>
+                <option>300</option>
+                <option>400</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="aCourse">Course you completed</label>
+          <input id="aCourse" placeholder="Type the course code">
+
+          <label for="aJob">What do you do now?</label>
+          <input id="aJob" placeholder="e.g. Data analyst">
+
+          <div class="row">
+            <div>
+              <label for="aLoc">City or country</label>
+              <input id="aLoc">
+            </div>
+            <div>
+              <label for="aRegion">Based</label>
+              <select id="aRegion">
+                <option value="local">Locally</option>
+                <option value="intl">Abroad</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <button id="authSubmit" class="act" type="submit" style="width:100%;margin-top:16px;padding:11px">Create my account</button>
+        <p class="note">Prototype only: there is no password, and your details stay on this device. Real accounts need a backend.</p>
+      </form>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <!-- Chat on the left: students and graduates -->
+    <aside id="chatPanel" class="chat-panel" hidden aria-label="Chat with graduates">
+      <div class="chat-head">
+        <h2>Chat with graduates</h2>
+        <button id="chatClose" class="chat-close" type="button">Close</button>
+      </div>
+
+      <!-- Pick a course from the menu, or type to search for one -->
+      <div class="chat-filter">
+        <label for="chatCourse" class="sr-only">Course</label>
+        <select id="chatCourse"></select>
+        <div class="chat-search">
+          <input id="chatSearch" type="search" placeholder="Search a course" aria-label="Search a course in the chat" autocomplete="off" enterkeyhint="search">
+          <button id="chatSearchBtn" class="search-btn" type="button" aria-label="Search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+          </button>
+        </div>
+      </div>
+      <p id="chatStatus" class="chat-status" hidden></p>
+
+      <div id="chatList" class="chat-list" aria-live="polite"></div>
+
+      <!-- Shows who you are replying to -->
+      <div id="replyBar" class="reply-bar" hidden>
+        <span>Replying to <b id="replyName"></b></span>
+        <button id="replyCancel" type="button" aria-label="Cancel reply">✕</button>
+      </div>
+
+      <form id="chatForm" class="chat-form">
+        <input id="chatInput" maxlength="500" placeholder="Write a message" required aria-label="Write a message">
+        <button class="act">Send</button>
+      </form>
+      <p class="note">Prototype: messages stay on this device. You can delete your own messages.</p>
+    </aside>
+
+    <!-- The main site -->
+    <div class="wrap">
+
+      <header>
+        <div class="bar">
+          <p class="brand"><svg aria-hidden="true"><use href="#logo"/></svg>Coursemates</p>
+          <button id="themeBtn" class="act ghost" aria-label="Switch between light and dark mode">Light mode</button>
+        </div>
+        <p class="slogan">Study together. Learn from those who’ve been there.</p>
+
+        <p class="hello" id="who" hidden>Welcome, <b id="whoName"></b></p>
+
+        <h1>Find a study session near you. Ask someone who's already passed your course.</h1>
+        <p class="sub">Type in the course you want to study, or host a session for it. Chat with graduates who have already been there.</p>
+        <noscript><p class="sub">Please turn on JavaScript to use Coursemates.</p></noscript>
+      </header>
+
+      <!-- A session someone shared with you appears here -->
+      <div id="sharedBox"></div>
+
+      <div class="filters">
+        <input id="fCourse" placeholder="Search a course, e.g. STAT 111" aria-label="Search a course">
+        <input id="fLoc" placeholder="Area, e.g. Legon" aria-label="Filter by area">
+      </div>
+
+      <div class="tabs">
+        <button class="tab" data-tab="sessions" aria-selected="true">Sessions</button>
+        <button class="tab" data-tab="mine" aria-selected="false">My sessions</button>
+      </div>
+
+      <!-- Sessions tab -->
+      <div id="sessionsPane">
+        <button id="hostToggle" class="act hostbtn">Host a session</button>
+
+        <form id="hostForm" class="box">
+          <div class="row">
+            <div>
+              <label for="hField">Field of study</label>
+              <input id="hField" placeholder="e.g. Statistics" required>
+            </div>
+            <div>
+              <label for="hLevel">Level</label>
+              <select id="hLevel">
+                <option>100</option>
+                <option>200</option>
+                <option>300</option>
+                <option>400</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="hCourse">Course</label>
+          <input id="hCourse" placeholder="Type the course code" required>
+
+          <label><input type="checkbox" id="hLive"> Happening now</label>
+
+          <label for="hWhen">Day and time</label>
+          <input id="hWhen" placeholder="Thu, 6:00 PM" required>
+
+          <label for="hDuration">How long will it last?</label>
+          <select id="hDuration">
+            <option value="0">Not sure yet</option>
+            <option value="30">30 minutes</option>
+            <option value="60">1 hour</option>
+            <option value="90">1 hour 30 minutes</option>
+            <option value="120">2 hours</option>
+            <option value="180">3 hours</option>
+            <option value="240">4 hours</option>
+          </select>
+
+          <label for="hName">Your name</label>
+          <input id="hName" required>
+
+          <label for="hMode">How will it run?</label>
+          <select id="hMode">
+            <option value="in">In person</option>
+            <option value="online">Online</option>
+          </select>
+
+          <div id="wherebox">
+            <label for="hLoc">Where</label>
+            <input id="hLoc" placeholder="e.g. Balme Library" required>
+          </div>
+
+          <div id="linkbox" hidden>
+            <label for="hLink">Meeting link</label>
+            <input id="hLink" type="url" placeholder="https://meet.google.com/...">
+            <p class="note">Paste a Google Meet, Zoom or Teams link.</p>
+          </div>
+
+          <label for="hDesc">What will you cover?</label>
+          <textarea id="hDesc"></textarea>
+
+          <button type="submit" class="act" style="margin-top:12px">Post session</button>
+        </form>
+
+        <div id="sessionList"></div>
+      </div>
+
+      <!-- My sessions tab -->
+      <div id="minePane" hidden>
+        <p class="sub" style="margin:0 0 12px">Sessions you have joined or are hosting.</p>
+        <div id="mineList"></div>
+      </div>
+
+      <!-- Sign out lives at the very bottom -->
+      <footer id="foot" class="foot" hidden>
+        <p>Signed in as <b id="footName"></b></p>
+        <button id="signOut" class="link">Sign out</button>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- Phones: button that opens the chat -->
+  <button id="chatToggle" class="chat-toggle" type="button" hidden>Chat</button>
+
+  <!-- Small message that pops up, e.g. "Copied" -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Google Analytics (optional): paste your own Google Analytics snippet here, just above the script line below. -->
+
+  <script src="script.js"></script>
+</body>
+</html>
